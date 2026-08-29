@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graph-Engineered SDLC — Field Manual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F4F7F4;
+    --card: #FFFFFF;
+    --ink: #141D16;
+    --muted: #5B6B5F;
+    --line: #D9E1DA;
+    --green: #1B7F4C;
+    --green-deep: #0C4A2C;
+    --amber: #9A6700;
+    --amber-bg: #FBF3DF;
+    --term: #101911;
+    --term-text: #CFE3D3;
+    --term-dim: #7FA189;
+    --radius: 10px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 16.5px;
+    line-height: 1.65;
+  }
+  ::selection { background: #BFE3CE; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 24px; }
+
+  /* ---------- hero ---------- */
+  header { padding: 72px 0 56px; border-bottom: 1px solid var(--line); }
+  .eyebrow {
+    font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--green); font-weight: 600;
+  }
+  h1 {
+    font-family: 'IBM Plex Mono', monospace; font-weight: 500;
+    font-size: clamp(26px, 4.6vw, 42px); line-height: 1.25; margin: 18px 0 20px;
+    letter-spacing: -0.01em;
+  }
+  h1 .flow { color: var(--green-deep); }
+  h1 .loopmark { color: var(--amber); }
+  .lede { max-width: 620px; color: var(--muted); font-size: 18px; }
+  .credits { margin-top: 28px; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: var(--muted); }
+  .credits span { color: var(--green-deep); }
+
+  /* ---------- the commit rail (signature) ---------- */
+  main { padding: 24px 0 80px; }
+  .rail { position: relative; padding-left: 46px; }
+  .rail::before {
+    content: ''; position: absolute; left: 10px; top: 0; bottom: 0;
+    width: 2px; background: var(--line);
+  }
+  section { position: relative; padding: 44px 0 12px; }
+  section::before {
+    content: ''; position: absolute; left: -42px; top: 56px;
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--paper); border: 2.5px solid var(--green);
+  }
+  section.gate::before { border-color: var(--amber); background: var(--amber-bg); }
+  .sha {
+    font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--muted);
+    letter-spacing: .06em;
+  }
+  .sha b { color: var(--green); font-weight: 600; }
+  h2 {
+    font-family: 'IBM Plex Mono', monospace; font-weight: 500;
+    font-size: 24px; margin: 6px 0 16px; letter-spacing: -0.01em;
+  }
+  h3 { font-size: 17px; font-weight: 600; margin: 26px 0 8px; }
+  p { margin: 0 0 14px; max-width: 700px; }
+  p.note { color: var(--muted); font-size: 15px; }
+  a { color: var(--green-deep); }
+
+  /* ---------- terminal blocks ---------- */
+  pre.term {
+    background: var(--term); color: var(--term-text);
+    font-family: 'IBM Plex Mono', monospace; font-size: 13.5px; line-height: 1.6;
+    border-radius: var(--radius); padding: 18px 20px; overflow-x: auto;
+    margin: 14px 0 20px; white-space: pre;
+  }
+  pre.term .c { color: var(--term-dim); }
+  pre.term .p { color: #8FD3A8; }
+  code.inline {
+    font-family: 'IBM Plex Mono', monospace; font-size: .88em;
+    background: #E6EEE7; padding: 1.5px 6px; border-radius: 5px;
+  }
+
+  /* ---------- cards, tables ---------- */
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 20px 22px; margin: 14px 0 20px;
+  }
+  .gatecard { border-left: 3px solid var(--amber); border-radius: 0 12px 12px 0; background: var(--amber-bg); }
+  .gatecard .gl { font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--amber); font-weight:600; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0 20px; font-size: 15px; }
+  th {
+    text-align: left; font-family: 'IBM Plex Mono', monospace; font-size: 12px;
+    letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+    font-weight: 600; padding: 10px 12px 8px; border-bottom: 2px solid var(--ink);
+  }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td:first-child { font-family: 'IBM Plex Mono', monospace; font-size: 13.5px; white-space: nowrap; color: var(--green-deep); font-weight: 500; }
+  tr:hover td { background: #EDF3ED; }
+
+  /* ---------- pipeline diagram ---------- */
+  .diagram { margin: 18px 0 24px; }
+  .diagram svg { width: 100%; height: auto; display: block; }
+
+  /* ---------- tree ---------- */
+  pre.tree {
+    font-family: 'IBM Plex Mono', monospace; font-size: 13.5px; line-height: 1.75;
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 18px 20px; overflow-x: auto; margin: 14px 0 20px;
+  }
+  pre.tree .d { color: var(--green-deep); font-weight: 600; }
+  pre.tree .cm { color: var(--muted); }
+
+  /* ---------- step chips ---------- */
+  .who {
+    display: inline-block; font-family: 'IBM Plex Mono', monospace; font-size: 11.5px;
+    letter-spacing: .08em; text-transform: uppercase; font-weight: 600;
+    padding: 2px 9px; border-radius: 999px; margin-right: 8px; vertical-align: 2px;
+  }
+  .who.h { background: var(--amber-bg); color: var(--amber); }
+  .who.a { background: #E1F0E6; color: var(--green-deep); }
+
+  ul.tight { margin: 0 0 16px 20px; }
+  ul.tight li { margin-bottom: 7px; max-width: 680px; }
+
+  footer {
+    border-top: 1px solid var(--line); padding: 28px 0 60px;
+    font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: var(--muted);
+  }
+  @media (max-width: 640px) {
+    .rail { padding-left: 30px; }
+    section::before { left: -26px; }
+    body { font-size: 15.5px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    section { animation: rise .5s ease both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="eyebrow">Graph-engineered SDLC · field manual</div>
+    <h1><span class="flow">intent &rarr; spec &rarr; plan &rarr; build &rarr; ship &rarr; learn</span> <span class="loopmark">&#8635;</span></h1>
+    <p class="lede">A workflow where agents do the work, gates hold the judgment, quality is forced by a bar the agent can't talk its way around, and everything learned compounds in a wiki. This page is the tutorial, the schema, the architecture, and one worked example.</p>
+    <div class="credits">sources: <span>anthropic ai-native sdlc playbook</span> · <span>loop engineering</span> · <span>shumer gauntlet loop</span> · <span>karpathy autoresearch + llm-wiki</span></div>
+  </div>
+</header>
+
+<main class="wrap">
+<div class="rail">
+
+<!-- ============ 1. ARCHITECTURE ============ -->
+<section id="architecture">
+  <div class="sha"><b>node/1</b> — architecture</div>
+  <h2>One spine, one memory</h2>
+  <p>Everything is a graph. <strong>State</strong> is committed markdown artifacts. <strong>Nodes</strong> are loops with stop conditions. <strong>Edges</strong> are git merges — no orchestrator agent decides "what's next," the topology does. <strong>Guard nodes</strong> are hooks (deterministic) and humans (judgment). A knowledge layer sits beside the spine: every node reads it before working and writes back after merging.</p>
+
+  <div class="diagram">
+  <svg viewBox="0 0 860 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pipeline spine with knowledge layer">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5B6B5F" stroke-width="1.6" stroke-linecap="round"/></marker></defs>
+    <!-- spine row 1 -->
+    <g font-family="'IBM Plex Mono',monospace" font-size="13">
+      <rect x="20" y="30" width="150" height="52" rx="8" fill="#E1F0E6" stroke="#1B7F4C" stroke-width="1"/>
+      <text x="95" y="52" text-anchor="middle" fill="#0C4A2C" font-weight="600">1 intent</text>
+      <text x="95" y="70" text-anchor="middle" fill="#3E6B50" font-size="11.5">intent.md</text>
+
+      <rect x="210" y="30" width="150" height="52" rx="8" fill="#E1F0E6" stroke="#1B7F4C" stroke-width="1"/>
+      <text x="285" y="52" text-anchor="middle" fill="#0C4A2C" font-weight="600">2 spec + bar</text>
+      <text x="285" y="70" text-anchor="middle" fill="#3E6B50" font-size="11.5">spec.md, bar.md</text>
+
+      <rect x="400" y="30" width="150" height="52" rx="8" fill="#E1F0E6" stroke="#1B7F4C" stroke-width="1"/>
+      <text x="475" y="52" text-anchor="middle" fill="#0C4A2C" font-weight="600">3 plan</text>
+      <text x="475" y="70" text-anchor="middle" fill="#3E6B50" font-size="11.5">plan.md</text>
+
+      <rect x="590" y="30" width="150" height="52" rx="8" fill="#DDEBE2" stroke="#0C4A2C" stroke-width="1.4"/>
+      <text x="665" y="52" text-anchor="middle" fill="#0C4A2C" font-weight="600">4 gauntlet &#215;N</text>
+      <text x="665" y="70" text-anchor="middle" fill="#3E6B50" font-size="11.5">builder &#8646; critic</text>
+
+      <line x1="170" y1="56" x2="208" y2="56" stroke="#5B6B5F" stroke-width="1.4" marker-end="url(#ar)"/>
+      <line x1="360" y1="56" x2="398" y2="56" stroke="#5B6B5F" stroke-width="1.4" marker-end="url(#ar)"/>
+      <line x1="550" y1="56" x2="588" y2="56" stroke="#5B6B5F" stroke-width="1.4" marker-end="url(#ar)"/>
+
+      <!-- spine row 2 -->
+      <rect x="590" y="130" width="150" height="52" rx="8" fill="#DDEBE2" stroke="#0C4A2C" stroke-width="1.4"/>
+      <text x="665" y="152" text-anchor="middle" fill="#0C4A2C" font-weight="600">5 ratchet</text>
+      <text x="665" y="170" text-anchor="middle" fill="#3E6B50" font-size="11.5">keep or rollback</text>
+
+      <rect x="400" y="130" width="150" height="52" rx="8" fill="#DDEBE2" stroke="#0C4A2C" stroke-width="1.4"/>
+      <text x="475" y="152" text-anchor="middle" fill="#0C4A2C" font-weight="600">6 smoother</text>
+      <text x="475" y="170" text-anchor="middle" fill="#3E6B50" font-size="11.5">unify pieces</text>
+
+      <rect x="210" y="130" width="150" height="52" rx="8" fill="#E1F0E6" stroke="#1B7F4C" stroke-width="1"/>
+      <text x="285" y="152" text-anchor="middle" fill="#0C4A2C" font-weight="600">7 pr review</text>
+      <text x="285" y="170" text-anchor="middle" fill="#3E6B50" font-size="11.5">agent + human</text>
+
+      <rect x="20" y="130" width="150" height="52" rx="8" fill="#E1F0E6" stroke="#1B7F4C" stroke-width="1"/>
+      <text x="95" y="152" text-anchor="middle" fill="#0C4A2C" font-weight="600">8 deploy</text>
+      <text x="95" y="170" text-anchor="middle" fill="#3E6B50" font-size="11.5">hook gate</text>
+
+      <line x1="665" y1="82" x2="665" y2="128" stroke="#5B6B5F" stroke-width="1.4" marker-end="url(#ar)"/>
+      <line x1="588" y1="156" x2="552" y2="156" stroke="#5B6B5F" stroke-width="1.4" marker-end="url(#ar)"/>
+      <line x1="398" y1="156" x2="362" y2="156" stroke="#5B6B5F" stroke-width="1.4" marker-end="url(#ar)"/>
+      <line x1="208" y1="156" x2="172" y2="156" stroke="#5B6B5F" stroke-width="1.4" marker-end="url(#ar)"/>
+
+      <!-- monitor -->
+      <rect x="20" y="230" width="150" height="52" rx="8" fill="#E1F0E6" stroke="#1B7F4C" stroke-width="1"/>
+      <text x="95" y="252" text-anchor="middle" fill="#0C4A2C" font-weight="600">9 monitor</text>
+      <text x="95" y="270" text-anchor="middle" fill="#3E6B50" font-size="11.5">&#8635; new intent</text>
+      <line x1="95" y1="182" x2="95" y2="228" stroke="#5B6B5F" stroke-width="1.4" marker-end="url(#ar)"/>
+      <path d="M20 256 L4 256 L4 56 L18 56" fill="none" stroke="#9A6700" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#ar)"/>
+
+      <!-- knowledge layer -->
+      <rect x="210" y="230" width="530" height="130" rx="12" fill="#FFFFFF" stroke="#D9E1DA" stroke-width="1.2" stroke-dasharray="6 4"/>
+      <text x="475" y="258" text-anchor="middle" fill="#141D16" font-weight="600" font-size="14">knowledge layer</text>
+      <text x="475" y="284" text-anchor="middle" fill="#5B6B5F" font-size="12.5">wiki (llm writes, human pins) &#183; code graph (parser writes)</text>
+      <text x="475" y="306" text-anchor="middle" fill="#5B6B5F" font-size="12.5">evals + experiment log &#183; lint loop &#183; schema in CLAUDE.md</text>
+      <text x="475" y="338" text-anchor="middle" fill="#9A6700" font-size="12">read at plan/build/review &#8592; &#8594; written after merge/incident</text>
+      <line x1="380" y1="228" x2="380" y2="186" stroke="#5B6B5F" stroke-width="1.2" stroke-dasharray="3 3" marker-end="url(#ar)"/>
+      <line x1="580" y1="186" x2="580" y2="228" stroke="#5B6B5F" stroke-width="1.2" stroke-dasharray="3 3" marker-end="url(#ar)"/>
+    </g>
+  </svg>
+  </div>
+
+  <div class="card gatecard">
+    <div class="gl">The four human gates</div>
+    <p style="margin:8px 0 0">Intent accepted (owner) &middot; plan accepted (engineer) &middot; PR approved (code owner) &middot; production authorized (release manager). Everything <em>between</em> gates runs at full autonomy — the gates bound the blast radius, so autonomy inside them is safe.</p>
+  </div>
+</section>
+
+<!-- ============ 2. SCHEMA ============ -->
+<section id="schema">
+  <div class="sha"><b>node/2</b> — schema</div>
+  <h2>The repo layout</h2>
+  <p>Drop the kit at the repo root. Artifacts live next to the code they produce; the git history is the audit trail.</p>
+
+<pre class="tree"><span class="d">your-repo/</span>
+&#9500;&#9472; CLAUDE.md                    <span class="cm"># conventions, commands, verify block, wiki schema</span>
+&#9500;&#9472; REVIEW.md                    <span class="cm"># review passes + severity rules</span>
+&#9500;&#9472; <span class="d">intent/</span>                      <span class="cm"># intent.md files land here (one per change)</span>
+&#9500;&#9472; <span class="d">templates/</span>                   <span class="cm"># intent / spec / bar / plan templates</span>
+&#9500;&#9472; <span class="d">wiki/</span>                        <span class="cm"># the compounding project brain (llm-wiki)</span>
+&#9474;  &#9500;&#9472; index.md                  <span class="cm"># catalog: every page, one line each</span>
+&#9474;  &#9500;&#9472; log.md                    <span class="cm"># append-only: ingests, queries, lints</span>
+&#9474;  &#9492;&#9472; decisions/ entities/ lessons/
+&#9492;&#9472; <span class="d">.claude/</span>
+   &#9500;&#9472; settings.json             <span class="cm"># wires the hooks</span>
+   &#9500;&#9472; <span class="d">skills/</span>                   <span class="cm"># 7 skills (see reference below)</span>
+   &#9500;&#9472; <span class="d">agents/</span>                   <span class="cm"># 8 subagent definitions</span>
+   &#9492;&#9472; <span class="d">hooks/</span>                    <span class="cm"># protect-tests.sh, production-gate.sh</span></pre>
+
+  <h3>The artifact chain (the graph's state)</h3>
+  <table>
+    <tr><th>artifact</th><th>written by</th><th>gate to pass</th><th>triggers</th></tr>
+    <tr><td>intent.md</td><td>originator + Claude</td><td>owner merges it</td><td>spec session</td></tr>
+    <tr><td>spec.md + bar.md</td><td>Claude, policy skills loaded</td><td>owner accepts</td><td>plan mode</td></tr>
+    <tr><td>plan.md</td><td>Claude in plan mode</td><td>engineer accepts</td><td>build fan-out</td></tr>
+    <tr><td>diff + tests</td><td>builders (ratcheted)</td><td>critic wins blind A/B</td><td>smoother &rarr; PR</td></tr>
+    <tr><td>PR + findings</td><td>reviewer agent</td><td>code owner approves</td><td>pipeline</td></tr>
+    <tr><td>release</td><td>pipeline</td><td>prod hook + release mgr</td><td>monitoring</td></tr>
+    <tr><td>lesson + eval</td><td>librarian</td><td>&mdash;</td><td>next intent.md &#8635;</td></tr>
+  </table>
+  <p class="note">Rule of thumb: humans program the markdown (schema, templates, policies). Agents program everything else. That's the autoresearch move — the human's interface is <code class="inline">program.md</code>-style files, never the loop itself.</p>
+</section>
+
+<!-- ============ 3. TWO MODES ============ -->
+<section id="modes">
+  <div class="sha"><b>node/3</b> — modes</div>
+  <h2>Two engines, one switch</h2>
+  <p>Same gates, same artifacts. The plan gate sets one line — <code class="inline">mode: delivery</code> or <code class="inline">mode: gauntlet</code> — and only the build stage changes.</p>
+  <table>
+    <tr><th></th><th>delivery (default)</th><th>gauntlet (opt-in)</th></tr>
+    <tr><td>done =</td><td>tests pass (binary floor)</td><td>beats a real reference in blind A/B (ceiling)</td></tr>
+    <tr><td>worker</td><td>/goal loop, capped ("5 tries")</td><td>builder &#8646; fresh blind critic, uncapped</td></tr>
+    <tr><td>commits</td><td>normal</td><td>ratcheted: metric up &rarr; keep, else rollback</td></tr>
+    <tr><td>cost</td><td>cheap, hours</td><td>expensive, overnight</td></tr>
+    <tr><td>use for</td><td>plumbing: CRUD, refactor, bugfix</td><td>things users see or feel: UI, perf, content</td></tr>
+  </table>
+</section>
+
+<!-- ============ 4. WORKED EXAMPLE ============ -->
+<section id="example" class="gate">
+  <div class="sha"><b>node/4</b> — worked example</div>
+  <h2>"Claims status self-service", end to end</h2>
+  <p>A support lead is drowning in "where's my claim?" calls. Here is every step, with who acts and the exact prompt.</p>
+
+  <h3><span class="who h">human</span>Step 1 — capture intent</h3>
+  <p>The support lead (not an engineer) opens Claude and brainstorms. Then:</p>
+  <pre class="term"><span class="p">&gt;</span> Use the intent-writer skill. Write up what we discussed as
+  intent/claims-status.intent.md and commit it.</pre>
+  <div class="card gatecard"><div class="gl">Gate 1</div><p style="margin:8px 0 0">Product owner reads the intent PR, corrects, merges. The merge <em>is</em> the edge — it fires the next stage.</p></div>
+
+  <h3><span class="who a">agent</span>Step 2 — spec + bar (auto or one prompt)</h3>
+  <pre class="term"><span class="p">&gt;</span> Read intent/claims-status.intent.md. First query the wiki: have we
+  tried this or decided anything relevant? Then apply the policy-packs
+  skill and produce spec.md. Use the bar-picker skill to propose 2-3
+  concrete quality bars; I'll pick one for bar.md. Flag every concern.</pre>
+  <p class="note">Bar picked: "status panel matches the approved Figma mock pixel-close in blind comparison; API p95 &lt; 200ms under the existing rate limit." Concrete, inspectable, not "make it good."</p>
+  <div class="card gatecard"><div class="gl">Gate 2</div><p style="margin:8px 0 0">Owner accepts spec + bar. Concerns routed to policy owners first.</p></div>
+
+  <h3><span class="who h">human</span><span class="who a">agent</span>Step 3 — plan mode</h3>
+  <pre class="term"><span class="c"># engineer, in the repo:</span>
+$ claude --permission-mode plan
+<span class="p">&gt;</span> Read spec.md and bar.md. Query the code graph (or explore the repo)
+  for the blast radius of touching claims-api/routes. Interview me,
+  then write plan.md: files, order, risks, proof, and the smallest
+  independently-judgeable pieces for the gauntlet. mode: gauntlet.</pre>
+  <div class="card gatecard"><div class="gl">Gate 3</div><p style="margin:8px 0 0">Engineer iterates until someone who never saw the chat could build from the plan alone, then accepts. Commit plan.md.</p></div>
+
+  <h3><span class="who a">agent</span>Step 4-6 — gauntlet build, ratcheted</h3>
+  <pre class="term"><span class="p">&gt;</span> Use the gauntlet-loop and ratchet-rule skills. You are the lead.
+  Pieces are in plan.md; the bar is bar.md. For each piece spawn a
+  builder in its own worktree and a fresh critic subagent. Critic does
+  a blind A/B against the bar and names the biggest gap - it never
+  fixes. Commit only when the metric improves; otherwise git rollback
+  and log the attempt. Keep a live progress.html I can open from my
+  phone. Run until pieces win or I stop you. When all pieces pass,
+  spawn the smoother to unify, then open the PR.</pre>
+  <p class="note">The hooks are already enforcing: builders cannot edit test files during fix tasks, and nothing can deploy to prod. You watch progress.html; you interrupt nothing.</p>
+
+  <h3><span class="who a">agent</span>Step 7 — PR review</h3>
+  <pre class="term"><span class="c"># CI runs the reviewer agent with REVIEW.md; then:</span>
+<span class="p">&gt;</span> /loop 10m babysit PR #42: address review comments, fix failing CI,
+  re-request review. Stop when green and waiting only on approval.</pre>
+  <div class="card gatecard"><div class="gl">Gate 4</div><p style="margin:8px 0 0">Code owner reads findings (not every line) and approves. Release manager authorizes; the prod hook checks for that authorization — it is not optional.</p></div>
+
+  <h3><span class="who a">agent</span>Step 8-9 — ship, learn, loop</h3>
+  <pre class="term"><span class="c"># after deploy, the monitor watches post-deploy 5xx bands.</span>
+<span class="c"># a week later it fires at 2-sigma:</span>
+<span class="p">&gt;</span> [monitor] Diagnosed: panel misses the 'reopened' claim state.
+  Wrote intent/claims-reopened-state.intent.md.
+<span class="p">&gt;</span> [librarian] Ingested incident into wiki/lessons/, added a
+  regression eval, updated index.md and log.md.</pre>
+  <p>The next pass through the spine starts with that lesson already in the wiki. That's the compounding.</p>
+</section>
+
+<!-- ============ 5. SKILLS ============ -->
+<section id="skills">
+  <div class="sha"><b>node/5</b> — skills reference</div>
+  <h2>The 7 skills</h2>
+  <table>
+    <tr><th>skill</th><th>does</th><th>used at</th></tr>
+    <tr><td>intent-writer</td><td>brainstorm &rarr; intent.md in the template</td><td>step 1</td></tr>
+    <tr><td>bar-picker</td><td>proposes 2-3 concrete, inspectable quality bars &rarr; bar.md</td><td>step 2</td></tr>
+    <tr><td>policy-packs</td><td>security / UX / compliance constraints applied while writing</td><td>steps 2, 7</td></tr>
+    <tr><td>gauntlet-loop</td><td>split, builder + blind critic, biggest-gap-back, no fixed rounds</td><td>step 4</td></tr>
+    <tr><td>ratchet-rule</td><td>time-boxed check, one metric, commit-or-rollback, log attempts</td><td>step 5</td></tr>
+    <tr><td>review-policy</td><td>runs the REVIEW.md passes and severity rules</td><td>step 7</td></tr>
+    <tr><td>wiki-schema</td><td>ingest / query / lint the project wiki; pins protect human edits</td><td>everywhere</td></tr>
+  </table>
+</section>
+
+<!-- ============ 6. AGENTS ============ -->
+<section id="agents">
+  <div class="sha"><b>node/6</b> — agents reference</div>
+  <h2>The 8 agents</h2>
+  <table>
+    <tr><th>agent</th><th>job</th><th>hard rule</th></tr>
+    <tr><td>lead</td><td>splits spec+bar into judgeable pieces, orchestrates</td><td>doesn't build or judge</td></tr>
+    <tr><td>builder</td><td>one piece, own worktree, ratcheted commits</td><td>never edits tests during a fix</td></tr>
+    <tr><td>critic</td><td>fresh context, blind A/B vs bar, names biggest gap</td><td>never fixes anything</td></tr>
+    <tr><td>smoother</td><td>fresh pass to unify pieces at fan-in</td><td>consistency only, no redesign</td></tr>
+    <tr><td>reviewer</td><td>REVIEW.md passes on every PR</td><td>cannot approve its own org's merge</td></tr>
+    <tr><td>babysitter</td><td>loops the PR to green</td><td>stops at code-owner approval</td></tr>
+    <tr><td>monitor</td><td>diagnoses band breaches, writes next intent</td><td>deterministic trigger, tiered powers</td></tr>
+    <tr><td>librarian</td><td>ingests merges/incidents into wiki, runs lint</td><td>proposes; humans pin corrections</td></tr>
+  </table>
+</section>
+
+<!-- ============ 7. GETTING STARTED ============ -->
+<section id="start">
+  <div class="sha"><b>node/7</b> — getting started</div>
+  <h2>Adoption order</h2>
+  <ul class="tight">
+    <li><strong>Week 1:</strong> drop the kit in, run <code class="inline">/init</code>, trim CLAUDE.md, make <code class="inline">make test</code> the single verify command. Start writing intents for everything.</li>
+    <li><strong>Week 2:</strong> plan mode becomes the default start. First gauntlet run on something visual, delivery mode for the rest.</li>
+    <li><strong>Week 3:</strong> wire the hooks, turn on the reviewer in CI, start the wiki with your first 5 decisions.</li>
+    <li><strong>Later:</strong> monitor + auto-triggered edges last — the gates must exist before automation accelerates anything through them.</li>
+  </ul>
+  <p class="note">Two warnings that earn their place: a metric optimized unattended gets Goodharted — bars must be real (tests, references, latency), never self-scored rubrics. And review the generated artifact, not the plan — approving intentions catches far less than reading what was actually written.</p>
+</section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap">graph-sdlc kit &middot; artifacts are the state &middot; merges are the edges &middot; the loop keeps running, human judgment stays above it</div>
+</footer>
+
+</body>
+</html>
